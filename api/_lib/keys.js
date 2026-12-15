@@ -34,6 +34,8 @@ const keys = {
     // Hire: one document per smith (license, current job, wages waiting) and the jobs board index
     smith: (wallet) => `ms:${scopeOf()}:smith:${lower(wallet)}`,
     jobs: () => `ms:${scopeOf()}:jobs`,
+    // Developer mode: every call to /api/dev, newest first (who, when, what, allowed or not)
+    devAudit: () => `ms:${scopeOf()}:dev:audit`,
     // Patterns for the admin tools (SCAN MATCH)
     swordPattern: () => `ms:${scopeOf()}:sword:*`,
     statsPattern: () => `ms:${scopeOf()}:stats:*`,

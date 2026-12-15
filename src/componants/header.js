@@ -1,6 +1,7 @@
 import { shortAddress } from "../web3/connect";
 import { BUTTON, FOCUS, CARD, money } from "./ui";
 import { sound } from "./sound";
+import { isDevWallet } from "../game/dev";
 
 const ICONS = {
     mint:    `<path d="M12 3v4m0 10v4M3 12h4m10 0h4M6.3 6.3l2.8 2.8m5.8 5.8 2.8 2.8m0-11.4-2.8 2.8m-5.8 5.8-2.8 2.8" stroke-linecap="round"/>`,
@@ -41,6 +42,7 @@ if (typeof window !== "undefined") {
                     <div class="mt-4 grid grid-cols-2 gap-2">
                         <button type="button" onclick="copyText('${address}', 'Address copied')" class="${BUTTON.ghost}">Copy</button>
                         <button type="button" onclick="closeWalletMenu(); switchTab('profile')" class="${BUTTON.ghost}">Profile</button>
+                        ${isDevWallet(address) ? `<button type="button" onclick="closeWalletMenu(); switchTab('dev')" class="${BUTTON.primary} col-span-2">Developer mode</button>` : ""}
                         <button type="button" onclick="closeWalletMenu(); disconnect()" class="${BUTTON.heat} col-span-2">Disconnect</button>
                     </div>
                 </div>
@@ -129,7 +131,7 @@ const header = (data) => {
                         class="cut flex min-w-0 items-center gap-2 bg-white/[0.06] py-1.5 pl-2.5 pr-2 text-right shadow-[inset_0_0_0_1px_rgba(252,211,77,0.3)] hover:bg-white/10 ${FOCUS}">
                         <span class="min-w-0">
                             <span class="block truncate font-mono text-[13px] font-semibold tabular-nums text-amber-50">${money(data?.balance, 2)}</span>
-                            <span class="block truncate font-mono text-[10px] text-slate-400">${shortAddress(data.wallet.address)}</span>
+                            <span class="block truncate font-mono text-[10px] text-slate-400">${isDevWallet(data.wallet.address) ? `<span class="text-fuchsia-300">DEV</span> · ` : ""}${shortAddress(data.wallet.address)}</span>
                         </span>
                     </button>
                 ` : /*html*/`

@@ -32,6 +32,8 @@ import { askReferrer } from "./componants/referralSheet";
 import { showGame, showScoring, showResult, showPracticeResult, showHireResult, showExamResult, hideStrike } from "./componants/strikeModal";
 import { formatDuration } from "./componants/ui";
 import { sound } from "./componants/sound";
+import { devPanel } from "./componants/devPanel";
+import { isDevWallet, loadWeapon, loadAudit } from "./game/dev";
 
 const REF_KEY = "forge-ref";
 const PAGE_SIZE = 20;
@@ -50,6 +52,8 @@ let isOfflineShown = false;
 const isHireOn = Boolean(Wages.address);
 let jobsView = { items: [], filter: "mine", isLoading: true, now: 0 };
 let cancelExamRound = null;
+// Developer mode (wallets in VITE_DEV_WALLETS only; the server checks the same list)
+let devView = { tokenId: "", wallet: "", isLoading: false, error: "", result: null, audit: null };
 
 /* -------------------------------------------------------------- data */
 
@@ -123,6 +127,10 @@ function paint(next) {
     const app = document.querySelector("#app");
     if (!app) return;
 
+    // Developer mode is only drawn for a developer wallet; anyone else lands back on Mint
+    const isDev = isDevWallet(next?.account);
+    if (tab === "dev" && !isDev) tab = "mint";
+
     const panel = (id, html) => /*html*/`
         <div data-tab-panel="${id}" class="${id === tab ? "" : "hidden"}" role="tabpanel">${html}</div>
     `;
@@ -135,6 +143,7 @@ function paint(next) {
             ${panel("armory", armory(next))}
             ${isHireOn ? panel("smith", smith(next, jobsView)) : ""}
             ${panel("profile", profile(next))}
+            ${isDev ? panel("dev", devPanel(devView)) : ""}
         </main>
         <div class="h-28 sm:h-12" aria-hidden="true"></div>
         ${bottomNav({ tab, isHireOn })}
@@ -621,6 +630,34 @@ window.closeStrike = async () => {
     hideStrike();
     paint(data);
 };
+
+/* -------------------------------------------------------------- dev */
+
+/** Loads one weapon's history for developer mode (read-only) */
+window.loadDevWeapon = async (event) => {
+    event?.preventDefault?.();
+    const form = event?.target;
+    const tokenId = String(form?.tokenId?.value ?? "").trim();
+    const wallet = String(form?.wallet?.value ?? "").trim();
+    if (!/^\d+$/.test(tokenId)) {
+        notify.error(new Error("Enter a token ID (numbers only)."));
+        return;
+    }
+    devView = { ...devView, tokenId, wallet, isLoading: true, error: "" };
+    paint(data);
+    try {
+        devView = { ...devView, isLoading: false, result: await loadWeapon(data?.account, tokenId, wallet) };
+    } catch (err) {
+        devView = { ...devView, isLoading: false, result: null, error: err?.message ?? "Could not load this weapon." };
+    }
+    paint(data);
+};
+
+/** Who opened developer mode, newest first */
+window.loadDevAudit = guard(async () => {
+    devView = { ...devView, audit: await loadAudit(data?.account) };
+    paint(data);
+});
 
 /* ------------------------------------------------------------- hire */
 

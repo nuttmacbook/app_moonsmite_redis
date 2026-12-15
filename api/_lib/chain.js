@@ -38,6 +38,7 @@ const FORGE = new Interface([
     "function furnaceRate() view returns (uint256 pointsPerHour, uint256 strikesPerMonth, uint256 maxPoints)",
     "function getDappInfo() view returns (uint256, uint256, uint256, uint256, uint256, uint256, uint256)",
     `function getListings(uint256 offset, uint256 limit) view returns (uint256[], ${SWORD}[], address[])`,
+    "function costBasisOf(uint256 tokenId) view returns (uint256)",
 ]);
 
 const WAGES = new Interface([
@@ -126,6 +127,12 @@ function ethersChain({ rpc, rpcs, chainIdHint, forgeAddress, wagesAddress = "", 
                 rate: rateFrom(rate[0], rate[2]),
                 now,
             };
+        },
+
+        /** What the owner paid for a weapon (mint or last purchase); developer mode only */
+        async costBasisOf(id) {
+            const { out: [ basis ] } = await read([ [ "costBasisOf", [ id ] ] ]);
+            return BigInt(basis?.[0] ?? 0);
         },
 
         /** Swords with their owner and the nonce the next stats signature must use */
