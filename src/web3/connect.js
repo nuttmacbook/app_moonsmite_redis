@@ -9,6 +9,8 @@ const network = import.meta.env.VITE_RPC_URL
 const box = new kitbox();
 const modal = box.createModal(import.meta.env.VITE_PROJECT_ID, [ network ], "dark");
 const CHAIN_ID = BigInt(network.id);
+// Block explorer of the chosen network (developer mode links transactions to it)
+const EXPLORER_URL = String(network?.blockExplorers?.default?.url ?? "").replace(/\/$/, "");
 
 /**
  * web3.js returns functions with several outputs as { 0, 1, __length__ } instead of an array.
@@ -67,4 +69,4 @@ const disconnectWallet = async () => modal?.disconnect?.();
 /** Every endpoint reads may use, best first: your own VITE_RPC_URL, then kitbox's, then the public list */
 const getRpcs = () => [ ...new Set([ getRpc(), ...(PUBLIC_RPCS[import.meta.env.VITE_CHAIN ?? "bsc"] ?? []) ].filter(Boolean)) ];
 
-export { box, modal, CHAIN_ID, getRpc, getRpcs, disconnectWallet, shortAddress, formNumber, timestampToUTC, delay };
+export { box, modal, CHAIN_ID, EXPLORER_URL, getRpc, getRpcs, disconnectWallet, shortAddress, formNumber, timestampToUTC, delay };

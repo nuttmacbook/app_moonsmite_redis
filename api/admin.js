@@ -11,6 +11,8 @@
 //                                    into one document per wallet; needs maintenance on. A document
 //                                    the new version already wrote (doc.live) is never overwritten.
 //   verify  { kind, cursor }       → compares the documents with the old keys, page by page
+//   weapon  { tokenId, owner? }    → read-only: one weapon's chain record, server record, hire log,
+//                                    wages owed, bills and the smiths' side (scripts/weapon-history.mjs)
 //
 // Paged so each call stays well under Vercel's time limit; scripts/sync-all.mjs runs the pages.
 // The old keys are never changed or deleted here, so the previous version keeps working.
@@ -21,6 +23,7 @@ import { cmd, pipeline, scan } from "./_lib/redis.js";
 import { keys } from "./_lib/keys.js";
 import { isMaintenance, setMaintenance } from "./_lib/maintenance.js";
 import { decodeDoc, encodeDoc, emptyDoc } from "./_lib/docs.js";
+import { inspectWeapon } from "./_lib/inspect.js";
 
 const PAGE = 200;
 const lower = (a) => String(a ?? "").toLowerCase();
@@ -180,5 +183,6 @@ export default handle(async (req, res) => {
         return send(res, 200, body?.kind === "stats" ? await syncStats(cursor) : await syncSwords(cursor));
     }
     if (action === "verify") return send(res, 200, await verifyPage(body?.kind, cursor));
+    if (action === "weapon") return send(res, 200, await inspectWeapon(body?.tokenId, String(body?.owner ?? "").toLowerCase()));
     refuse("Unknown action");
 });

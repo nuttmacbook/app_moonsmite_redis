@@ -591,5 +591,5 @@ async function confirmBill(owner, token) {
 export {
     isHireOn, requireHire, blocksOf, isBlockedBy, isHireOver, wagesAddress, isLockActive, owedTotal, oldestOwed, hireOf, hireView, updateIndex,
     startExam, finishExam, examRounds, getSmith, listJobs, takeJob, releaseJob, startHireStrike, finishHireStrike,
-    makeBill, confirmBill, BILL_TYPES,
+    makeBill, confirmBill, BILL_TYPES, salt,
 };
